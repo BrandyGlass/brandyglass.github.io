@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10101e">
+<meta name="description" content="稼いで、貢いで、夜を生き抜け。選択で運命が変わる架空のテキストシミュレーションゲーム。">
+<title>ネオン街成り上がり録｜テキストゲーム</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;color-scheme:dark;--bg:#10101e;--card:#1b1a30;--line:#37344f;--pink:#ff68bb;--mint:#69e8cb;--gold:#f5c56a;--fg:#f7f3fb;--dim:#afaac4}*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(ellipse at top,#30203d 0%,#141425 47%,#10101e 100%);color:var(--fg);min-height:100vh;font-size:15px;line-height:1.65}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}.wrap{max-width:900px;margin:0 auto;padding:20px 16px 55px}header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0 13px}header .logo{font-weight:900;letter-spacing:.13em;font-size:12px;color:var(--pink)}header button,.lightbtn{border:1px solid var(--line);background:#26243a;color:var(--fg);border-radius:9px;padding:7px 13px;font-size:12px}.hero{border:1px solid #5c3b6b;position:relative;overflow:hidden;background:linear-gradient(115deg,#3d2344 0%,#1f1b36 64%,#1c2940 100%);padding:22px;border-radius:22px;box-shadow:0 15px 35px #0003}.hero:after{content:"✦";font-size:135px;line-height:1;color:#ff8bdd14;position:absolute;right:-10px;top:-20px}.eyebrow{color:#f7b7dc;letter-spacing:.18em;font-size:11px;font-weight:800}.hero h1{font-size:clamp(24px,5vw,38px);margin:8px 0 2px;line-height:1.35;letter-spacing:.035em}.hero p{color:#d1bddc;margin:5px 0 0;font-size:13px;position:relative;z-index:1}.sectionbar{display:flex;justify-content:space-between;align-items:center;margin:19px 1px 10px;gap:10px;font-size:12px;color:var(--dim)}.sectionbar b{color:var(--gold)}.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.stat{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:12px 11px;min-width:0}.stat label{display:block;color:var(--dim);font-size:11px}.stat strong{display:block;font-size:clamp(15px,3.8vw,22px);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}.stat.money strong{color:var(--gold)}.stat.xp strong{color:var(--mint)}.stat.alert strong{color:#ff9999}.stat.host strong{color:#eeadfd}.bar{height:5px;background:#383449;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px;transition:width .3s}.stat.hp .bar i{background:var(--mint)}.stat.alert .bar i{background:#ff777e}.stat.host .bar i{background:#d991fa}.layout{display:grid;grid-template-columns:1.12fr .88fr;align-items:start;gap:14px;margin-top:15px}.panel{border:1px solid var(--line);border-radius:17px;background:rgba(27,26,48,.91);padding:19px}.label{font-size:11px;color:var(--pink);letter-spacing:.11em;font-weight:800}.scene-title{font-size:21px;font-weight:850;margin:7px 0 10px}.scene-copy{white-space:pre-wrap;line-height:1.85;min-height:110px;margin:0;color:#e6e0ee;font-size:14px}.scene-flag{display:inline-block;background:#39273c;color:#ffc6d9;padding:4px 9px;border-radius:8px;font-size:11px;margin-top:12px}.action-title{font-size:16px;font-weight:800;margin:0 0 4px}.action-help{font-size:12px;color:var(--dim);margin:0 0 13px}.actions{display:grid;gap:9px}.act{background:#27243d;border:1px solid #504760;border-radius:13px;text-align:left;color:var(--fg);padding:12px 13px;transition:transform .1s,border-color .15s;display:flex;justify-content:space-between;align-items:center;gap:8px}.act:not(:disabled):active{transform:scale(.985)}.act:not(:disabled):hover{border-color:#e58ec9}.act strong{display:block;font-size:13px}.act small{display:block;color:var(--dim);font-size:11px;margin-top:2px}.act .symbol{font-size:19px;flex-shrink:0}.act.pink{border-color:#7c456c;background:#3b253c}.act.gold{border-color:#8a6842;background:#3b2c31}.log{margin-top:15px}.log h2{font-size:14px;margin:0 0 7px}.log ol{list-style:none;padding:0;margin:0;display:grid;gap:7px;max-height:210px;overflow:auto}.log li{font-size:12px;padding:8px 11px;border-left:2px solid #73516d;background:#232137;color:#d9d0de;border-radius:5px}.log li em{font-style:normal;color:var(--gold);margin-right:8px}.foot{color:#928da4;font-size:11px;margin-top:19px;text-align:center}.ending{position:fixed;inset:0;background:#0b0919dc;z-index:9;display:none;align-items:center;justify-content:center;padding:20px}.ending.visible{display:flex}.endcard{background:linear-gradient(130deg,#35233f,#1d1a31);border:1px solid #9d5385;box-shadow:0 30px 60px #0009;border-radius:20px;padding:28px;max-width:480px;width:100%;text-align:center}.endcard h2{color:var(--gold);font-size:26px;margin:6px 0 14px}.endcard p{color:#e4dbe9;line-height:1.85;white-space:pre-wrap}.endcard button{margin-top:18px;background:var(--pink);color:#241328;padding:12px 25px;border:0;border-radius:10px;font-weight:900}.small{font-size:11px;color:var(--dim)}@media(max-width:700px){.layout{grid-template-columns:1fr}.panel{padding:16px}.hero{padding:20px}.hud{gap:7px}.stat{padding:10px 9px}.sectionbar{margin-top:14px}.scene-copy{min-height:0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo">NEON NIGHT / TEXT SIMULATOR</span><button id="reset">最初から</button></header>
+<section class="hero"><div class="eyebrow">20 NIGHTS TO THE TOP</div><h1>ネオン街<br>成り上がり録</h1><p>稼ぐほど疑われる。貢ぐほど回復する。<br>朝が来るまで、あなたは何を残せる？</p></section>
+<div class="sectionbar"><span id="night">第1夜 / 全20夜</span><span>称号：<b id="rank">路地裏の新人</b></span></div>
+<section class="hud" aria-label="ゲームのステータス">
+<div class="stat money"><label>所持金</label><strong id="money">¥20,000</strong></div>
+<div class="stat xp"><label>経験値</label><strong id="xp">0 XP</strong><div class="bar"><i id="xpBar"></i></div></div>
+<div class="stat hp"><label>体力</label><strong id="hp">70 / 100</strong><div class="bar"><i id="hpBar"></i></div></div>
+<div class="stat"><label>マニュアル熟練度</label><strong id="skill">Lv. 0</strong><div class="bar"><i id="skillBar"></i></div></div>
+<div class="stat alert"><label>おぢの警戒度</label><strong id="alert">0 / 100</strong><div class="bar"><i id="alertBar"></i></div></div>
+<div class="stat host"><label>ホスト依存度</label><strong id="host">15 / 100</strong><div class="bar"><i id="hostBar"></i></div></div>
+</section>
+<div class="layout">
+<section class="panel" aria-live="polite" aria-atomic="true">
+<div class="label" id="sceneLabel">NIGHT 01 — PROLOGUE</div>
+<h2 class="scene-title" id="sceneTitle">ネオンの入り口</h2>
+<p class="scene-copy" id="sceneCopy">所持金は2万円。まだマニュアルも読んでいない。おぢたちの視線、ホストの笑顔、まぶしい看板。\nここから20夜の物語が始まる。\nまずはマニュアルを勉強しよう。</p>
+<div class="scene-flag" id="flag">選択が運命を変える</div>
+<div class="log"><h2>夜の記録</h2><ol id="log"></ol></div>
+</section>
+<section class="panel">
+<h2 class="action-title">今夜、どうする？</h2><p class="action-help">一つ選ぶと一夜が進みます。</p>
+<div class="actions">
+<button class="act" data-act="study"><span><strong>📖 マニュアルを勉強</strong><small>熟練度 +1 / 体力 -8</small></span><span class="symbol">›</span></button>
+<button class="act pink" data-act="earn"><span><strong>💴 おぢからお金をもらう</strong><small id="earnHelp">Lv.1が必要 / 所持金・XPアップ</small></span><span class="symbol">›</span></button>
+<button class="act gold" data-act="big"><span><strong>🎲 大勝負に出る</strong><small>高収入・高リスク / Lv.2が必要</small></span><span class="symbol">›</span></button>
+<button class="act pink" data-act="host"><span><strong>🥂 ホストに貢ぐ</strong><small>所持金 -¥15,000 / 体力 +42 / 依存度 +16</small></span><span class="symbol">›</span></button>
+<button class="act" data-act="rest"><span><strong>🌙 自分を休ませる</strong><small>体力 +20 / 警戒度・依存度 少し減少</small></span><span class="symbol">›</span></button>
+</div>
+<p class="small" style="margin-top:13px">このゲームは架空の風刺フィクションです。現実の人物や犯罪の実践方法を描くものではありません。</p>
+</section>
+</div>
+<p class="foot">データはこの端末のブラウザ内に自動保存。会員登録・通信・個人情報入力は不要です。</p>
+</div>
+<div class="ending" id="ending" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+<div class="endcard"><div class="eyebrow">THE END</div><h2 id="endTitle">夜明け</h2><p id="endText"></p><div id="endStats" class="small"></div><button id="again">もう一度遊ぶ</button></div>
+</div>
+<script>
+(()=>{'use strict';
+const KEY='neon-nights-game-v01';
+const clamp=(n,min=0,max=100)=>Math.max(min,Math.min(max,n));
+const cash=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const fresh=()=>({night:1,money:20000,xp:0,hp:70,skill:0,alert:0,host:15,over:false,title:'ネオンの入り口',story:'所持金は2万円。まだマニュアルも読んでいない。おぢたちの視線、ホストの笑顔、まぶしい看板。\\nここから20夜の物語が始まる。\\nまずはマニュアルを勉強しよう。',flag:'選択が運命を変える',history:[]});
+let s=fresh();
+try{const stored=JSON.parse(localStorage.getItem(KEY)||'null');if(stored&&typeof stored==='object'&&Number.isFinite(stored.night)&&Array.isArray(stored.history))s={...fresh(),...stored}}catch(_){}
+const el=id=>document.getElementById(id);
+const rank=()=>s.xp>=210?'ネオンの伝説':s.xp>=125?'繁華街の顔':s.xp>=50?'夜の新星':'路地裏の新人';
+const set=(id,v)=>{el(id).textContent=v};
+const bar=(id,n)=>{el(id).style.width=clamp(n)+'%'};
+const say=(title,story,flag)=>{s.title=title;s.story=story;s.flag=flag;s.history.unshift({day:s.night,txt:title+'：'+story.replaceAll('\\n',' ').slice(0,95)});s.history=s.history.slice(0,8)};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(_){}};
+function render(){
+set('night','第'+Math.min(s.night,20)+'夜 / 全20夜');set('rank',rank());set('money',cash(s.money));set('xp',s.xp+' XP');set('hp',s.hp+' / 100');set('skill','Lv. '+s.skill);set('alert',s.alert+' / 100');set('host',s.host+' / 100');
+bar('hpBar',s.hp);bar('skillBar',s.skill/4*100);bar('alertBar',s.alert);bar('hostBar',s.host);bar('xpBar',(s.xp%50)/50*100);
+set('sceneLabel','NIGHT '+String(Math.min(s.night,20)).padStart(2,'0')+' — STORY');set('sceneTitle',s.title);set('sceneCopy',s.story.replaceAll('\\n','\n'));set('flag',s.flag);
+set('earnHelp',s.skill===0?'Lv.1が必要 / まず勉強': '所持金・XP増加 / 警戒度増加');
+for(const b of document.querySelectorAll('[data-act]')){const a=b.dataset.act;b.disabled=s.over||(a==='earn'&&s.skill<1)||(a==='big'&&s.skill<2)||(a==='host'&&s.money<15000)||(a==='study'&&s.skill>=4)}
+el('log').replaceChildren();for(const item of s.history){const li=document.createElement('li');const em=document.createElement('em');em.textContent='第'+Math.min(item.day,20)+'夜';li.append(em,document.createTextNode(item.txt));el('log').append(li)}
+el('ending').classList.toggle('visible',s.over);
+}
+const endings={
+chase:['追跡エンド','おぢが異変に気づいた。街の片隅で待ち伏せされ、物語は取り返しのつかない方向へ。\\n警戒度を甘く見た結末だ。'],
+tired:['限界エンド','体力が尽き、ネオンは遠のく。\\n稼ぎの数字だけが、夜のすべてではなかった。'],
+host:['ホスト沼エンド','夜の街では名を上げた。でも稼いだお金の行き先は、ほとんどホストのグラスの中だった。\\n残ったのは思い出と請求書。'],
+broke:['すっからかんエンド','20夜を走り抜けた。なのに財布はほとんど空っぽ。\\nこの街では稼ぐことと残すことは別の能力らしい。'],
+legend:['成り上がりエンド','ネオン街で名前が知られ、財布にはお金が残った。\\nだけど、次に何を選ぶかはあなた次第。'],
+dawn:['夜明けエンド','波乱の20夜が終わった。\\n手にしたものも、失ったものもある。明日からは別の生き方ができるかもしれない。']
+};
+function finish(type){s.over=true;const [title,story]=endings[type];set('endTitle',title);set('endText',story);set('endStats','所持金 '+cash(s.money)+' ／ '+s.xp+' XP ／ ホスト依存度 '+s.host);save();render()}
+const rnd=(min,max)=>Math.floor(min+Math.random()*(max-min+1));
+function act(a){
+if(s.over)return;
+let desc='',title='',flag='';
+switch(a){
+case 'study':if(s.skill>=4)return;s.skill++;s.hp=clamp(s.hp-8);title='マニュアル研究の夜';desc='架空のマニュアルを読んで、夜の街の仕組みを少し覚えた。\\n熟練度がLv.'+s.skill+'になった。';flag='熟練度 +1 / 体力 -8';break;
+case 'earn':if(s.skill<1)return;{
+const gain=8000+s.skill*6000+rnd(-2000,5000),xp=9+s.skill*5,risk=6+s.skill*3+rnd(0,7);
+s.money+=gain;s.xp+=xp;s.hp=clamp(s.hp-14);s.alert=clamp(s.alert+risk);
+title='おぢとの一夜';desc='おぢから'+cash(gain)+'を受け取った。\\n経験は増えたけれど、相手の表情が少し変わった気もする。';flag='所持金 +'+cash(gain)+' / XP +'+xp+' / 警戒度 +'+risk;break;}
+case 'big':if(s.skill<2)return;{
+const gain=25000+s.skill*12500+rnd(-5000,10000),risk=rnd(23,36);
+s.money+=gain;s.xp+=27;s.hp=clamp(s.hp-25);s.alert=clamp(s.alert+risk);
+title='勝負の夜';desc='大勝負が当たった。所持金は大幅に増えた。\\nでも、夜の街にはうまい話だけでは終わらない気配が漂う。';flag='所持金 +'+cash(gain)+' / XP +27 / 警戒度 +'+risk;break;}
+case 'host':if(s.money<15000)return;s.money-=15000;s.hp=clamp(s.hp+42);s.host=clamp(s.host+16);title='グラス越しの回復';desc='ホストに'+cash(15000)+'を貢いだ。\\n心も体も軽くなる。でも財布と心の距離は、少し遠くなった。';flag='体力 +42 / 所持金 -¥15,000 / 依存度 +16';break;
+case 'rest':s.hp=clamp(s.hp+20);s.alert=clamp(s.alert-7);s.host=clamp(s.host-8);title='ネオンのない夜';desc='今夜は稼ぐことも、貢ぐこともしなかった。\\n朝の静けさの中で、少しだけ自分を取り戻す。';flag='体力 +20 / 警戒度 -7 / 依存度 -8';break;
+default:return;
+}
+say(title,desc,flag);
+if(s.alert>=100){finish('chase');return}
+if(s.hp<=0){finish('tired');return}
+s.night++;
+if(s.night>20){if(s.host>=66)finish('host');else if(s.money<10000)finish('broke');else if(s.money>=190000&&s.xp>=125&&s.alert<80)finish('legend');else finish('dawn');return}
+save();render();
+}
+document.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.act)));
+function restart(){s=fresh();save();render()}
+el('reset').addEventListener('click',()=>{if(window.confirm('ゲームを最初からやり直しますか？'))restart()});
+el('again').addEventListener('click',restart);
+render();
+if(s.over){let type=s.alert>=100?'chase':s.hp<=0?'tired':s.host>=66?'host':s.money<10000?'broke':s.money>=190000&&s.xp>=125&&s.alert<80?'legend':'dawn';set('endTitle',endings[type][0]);set('endText',endings[type][1]);set('endStats','所持金 '+cash(s.money)+' ／ '+s.xp+' XP ／ ホスト依存度 '+s.host)}
+})();
+</script>
+</body>
+</html>
