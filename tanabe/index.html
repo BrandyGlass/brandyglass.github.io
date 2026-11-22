@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>田辺裕信｜騎手応援ノート</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2e9;color:#192b24;font:16px/1.65 system-ui,sans-serif}a{color:inherit}header{background:#142c24;color:#fff;position:relative;overflow:hidden;border-bottom:5px solid #c9a65d}header:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 72px,#ffffff0c 73px 74px);pointer-events:none}.wrap{width:min(1080px,calc(100% - 32px));margin:auto;position:relative}header .wrap{padding:32px 0 48px}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:.88rem}h1{font-family:YuMincho,"Yu Mincho",serif;font-size:clamp(3.1rem,10vw,7rem);line-height:1.18;margin:30px 0 4px;letter-spacing:.035em}.roman{color:#e6cb92;letter-spacing:.22em;font-size:.8rem}h2{font-size:1.4rem;margin:0 0 8px}h3{margin:0}p{margin:6px 0 12px}.panel{background:#fffdf6;border:1px solid #dcd8c9;margin:18px 0;padding:clamp(14px,3vw,26px);border-radius:12px}.moments{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}.moments p{margin:0}.note,small{color:#4e6056}form,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}label{display:grid;gap:4px;font-size:.85rem;font-weight:650}button,input,select{font:inherit;color:inherit;border:1px solid #87998e;border-radius:7px;padding:8px;background:white;max-width:100%}button{cursor:pointer}button.primary{background:#214b3a;color:white}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #9c7330;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:12px;background:#eaf0e8;border-radius:8px}.metric b{display:block;font-size:clamp(1.35rem,4vw,2rem)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.9rem}th,td{text-align:left;padding:8px;border-bottom:1px solid #e1ded2}th{background:#ebeee5}footer{padding:8px 0 28px;font-size:.82rem}.positive{color:#17613d;font-weight:bold}@media(max-width:420px){.metrics{grid-template-columns:1fr}.panel{margin:12px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav aria-label="ページ内メニュー"><a href="#research">条件を探す</a><a href="#tracking">単複を追う</a><a href="#data">データ</a></nav>
+<h1 id="name">田辺裕信</h1><div class="roman">HIRONOBU TANABE</div>
+<p>騎乗を応援する。単勝と複勝の成績を追う。</p>
+</div></header>
+<main class="wrap">
+<section class="panel moments"><h2>記憶に残る一鞍</h2><p>2014年 フェブラリーS　コパノリッキーで優勝</p><a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005201401081120140223%2FC3">JRA公式結果</a></section>
+<section class="panel" id="research">
+<h2>回収率プラスの条件を探す</h2>
+<p class="note">競馬場・芝／ダート・距離で集計します。分割日より前で候補を探し、分割日以降の確定分で再確認します。</p>
+<form id="filters"><label>検証の分割日<input id="cut" type="date" value="2025-01-01" required></label>
+<label>前半の最低騎乗数<input id="minimum" type="number" min="1" value="30" required></label>
+<label>後半の最低騎乗数<input id="validation" type="number" min="1" value="15" required></label>
+<label>候補の券種<select id="ticket"><option value="win">単勝</option><option value="place">複勝</option><option value="both">単複合算</option></select></label>
+<button class="primary">集計</button></form>
+<p id="research-note" aria-live="polite"></p>
+<div class="scroll" tabindex="0" aria-label="条件別成績"><table><thead><tr><th scope="col">条件</th><th scope="col">前半 騎乗数／回収率</th><th scope="col">後半 騎乗数／回収率</th><th scope="col">追跡</th></tr></thead><tbody id="candidates"></tbody></table></div>
+</section>
+<section class="panel" id="tracking">
+<h2>固定条件で単複を追う</h2>
+<p class="note">該当騎乗ごとに単勝・複勝を各100円買ったと仮定。開始日はレース日（日本時間）で集計します。</p>
+<form id="track-form">
+<label>競馬場<select id="track"></select></label>
+<label>馬場<select id="surface"><option>ダート</option><option>芝</option></select></label>
+<label>距離（m）<input id="distance" type="number" min="1" value="1800" required></label>
+<label>開始日<input id="start" type="date" required></label>
+<button class="primary">条件を固定する</button>
+</form>
+<p id="track-note" aria-live="polite"></p><div id="metrics" class="metrics"></div>
+<h3 style="margin-top:16px">集計対象の騎乗</h3>
+<div class="scroll" tabindex="0" aria-label="騎乗一覧"><table><thead><tr><th scope="col">日付</th><th scope="col">レース</th><th scope="col">馬名</th><th scope="col">単勝</th><th scope="col">複勝</th><th scope="col">累計損益（単複）</th></tr></thead><tbody id="rides"></tbody></table></div>
+</section>
+<section class="panel" id="data"><h2>成績データ</h2>
+<p id="status" role="status"></p><p class="note">公開データはページ表示中に1分ごとに確認します。JSONを読み込むと、このタブで確認できます。</p>
+<div class="actions"><label>成績JSONを読み込む<input id="upload" type="file" accept=".json,application/json"></label><button id="template">JSONひな形を保存</button><button id="reload">公開データを確認</button></div>
+<details><summary>JSONの項目と集計方法</summary><p>各行に jockey、id、date（YYYY-MM-DD）、track、surface（芝／ダート）、distance、race、horse、status、win、place を設定します。騎手IDは tanabe。騎乗IDは騎手内で一意にします。status は settled（確定）、pending（未確定）、void（取消・返還）。win、place は100円あたりの確定払戻額で、的中なしは0です。未確定・返還では両方 null にします。</p><p>回収率は払戻総額 ÷ 仮想購入額 × 100。未確定・返還は集計対象外です。条件検証には対象期間の全騎乗を収録したデータを使ってください。</p></details></section>
+<footer>田辺裕信騎手の非公式ファンページ</footer>
+</main>
+<script>
+"use strict";
+const jockey = "tanabe";
+const venues = ["中山","東京","福島","新潟","札幌","函館","中京","京都","阪神","小倉"];
+const byId = id => document.getElementById(id);
+const tickets = [["win","単勝"],["place","複勝"],["both","単複合算"]];
+const storageKey = "jockey-follow-v1:" + jockey;
+const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo"}).format(new Date());
+let rows = [], imported = false, found = false, tracking;
+try { tracking = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+function validDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(+date) && date.toISOString().slice(0,10) === value;
+}
+function validate(data) {
+  if (!data || !Array.isArray(data.races) || typeof data.source !== "string" || !data.source.trim())
+    throw Error("source と races を確認してください。");
+  if (data.updatedAt && !Number.isFinite(Date.parse(data.updatedAt))) throw Error("updatedAt を確認してください。");
+  const ids = new Set();
+  return data.races.map((row,i) => {
+    const error = () => Error("騎乗データ " + (i+1) + " 行目の項目を確認してください。");
+    if (!row || ![row.jockey,row.id,row.race,row.horse].every(v => typeof v === "string" && v.trim()) ||
+        !validDate(row.date) || !venues.includes(row.track) || !["芝","ダート"].includes(row.surface) ||
+        !Number.isSafeInteger(row.distance) || row.distance <= 0 ||
+        !["settled","pending","void"].includes(row.status)) throw error();
+    const paid = row.status === "settled";
+    if (![row.win,row.place].every(v => paid ? Number.isSafeInteger(v) && v >= 0 : v === null)) throw error();
+    const key = JSON.stringify([row.jockey,row.id]);
+    if (ids.has(key)) throw Error("騎乗IDが重複しています。");
+    ids.add(key);
+    return row;
+  }).filter(row => row.jockey === jockey);
+}
+function totals(items, type) {
+  const paid = items.filter(row => row.status === "settled");
+  const cost = paid.length * (type === "both" ? 200 : 100);
+  const payout = paid.reduce((sum,row) => sum + (type === "both" ? row.win + row.place : row[type]),0);
+  return { count:paid.length, cost, payout, roi:cost ? payout/cost*100 : null };
+}
+const rate = value => value === null ? "—" : value.toFixed(1) + "%";
+const yen = value => value.toLocaleString("ja-JP") + "円";
+const course = row => row.track + row.surface + row.distance;
+function appendRow(parent, cells) {
+  const tr = parent.insertRow();
+  cells.forEach(value => {
+    const cell = tr.insertCell();
+    if (value instanceof Node) cell.append(value);
+    else cell.textContent = value;
+  });
+}
+function research() {
+  const target = byId("candidates");
+  target.replaceChildren();
+  const cutoff = byId("cut").value, min = byId("minimum").valueAsNumber;
+  const validation = byId("validation").valueAsNumber, type = byId("ticket").value;
+  if (!validDate(cutoff) || !Number.isInteger(min) || min<1 || !Number.isInteger(validation) || validation<1) {
+    byId("research-note").textContent = "分割日と最低騎乗数を入力してください。";
+    return;
+  }
+  const groups = new Map();
+  for (const row of rows) {
+    const key = course(row);
+    if (!groups.has(key)) groups.set(key,{condition:row, before:[], after:[]});
+    const group = groups.get(key);
+    group[row.date < cutoff ? "before" : "after"].push(row);
+  }
+  const candidates = [...groups.values()].map(g => ({
+    condition:g.condition, before:totals(g.before,type), after:totals(g.after,type)
+  })).filter(g => g.before.count >= min && g.before.roi > 100)
+    .sort((a,b) => b.before.roi-a.before.roi || b.before.count-a.before.count);
+  byId("research-note").textContent = !rows.length ? "成績データを取り込むと条件を集計できます。" :
+    candidates.length ? "前半で100%を超えた条件 " + candidates.length + "件" : "前半で騎乗数と回収率の基準を満たす条件はありません。";
+  for (const {condition,before,after} of candidates) {
+    const button = document.createElement("button");
+    button.textContent = "条件を選ぶ";
+    button.onclick = () => {
+      ["track","surface","distance"].forEach(key => byId(key).value = condition[key]);
+      byId("track-form").scrollIntoView({block:"center"});
+      byId("start").focus({preventScroll:true});
+    };
+    appendRow(target,[course(condition), before.count+"鞍 ／ "+rate(before.roi),
+      after.count+"鞍 ／ "+rate(after.roi)+(after.count < validation ? "（騎乗数不足）" : after.roi > 100 ? "（100%超）" : ""),button]);
+  }
+}
+function renderTracking() {
+  const output = byId("rides"), metrics = byId("metrics");
+  output.replaceChildren(); metrics.replaceChildren();
+  if (!tracking) {
+    byId("track-note").textContent = "条件と開始日を決めると追跡を始められます。";
+    return;
+  }
+  const selected = rows.filter(row => row.date >= tracking.start && row.track === tracking.track &&
+    row.surface === tracking.surface && row.distance === tracking.distance).sort((a,b) => a.date.localeCompare(b.date) ||
+      a.race.localeCompare(b.race,"ja",{numeric:true}) || a.id.localeCompare(b.id));
+  const counts = status => selected.filter(row => row.status === status).length;
+  byId("track-note").textContent = course(tracking) + " ／ " + tracking.start + "から ／ 確定 " +
+    counts("settled") + "鞍・未確定 " + counts("pending") + "鞍・返還 " + counts("void") + "鞍";
+  for (const [type,label] of tickets) {
+    const t = totals(selected,type);
+    const card = document.createElement("div"), value = document.createElement("b"), detail = document.createElement("small");
+    card.className="metric"; value.textContent=rate(t.roi);
+    if (t.roi>100) value.className="positive";
+    detail.textContent=t.cost ? "購入 "+yen(t.cost)+" ／ 払戻 "+yen(t.payout)+" ／ 損益 "+yen(t.payout-t.cost) : "確定分なし";
+    card.append(label,value,detail); metrics.append(card);
+  }
+  let balance=0;
+  const history=selected.map(row => {
+    const settled=row.status==="settled";
+    if (settled) balance += row.win+row.place-200;
+    const state=row.status==="void" ? "返還" : "未確定";
+    return [row.date,row.race,row.horse,settled?yen(row.win):state,settled?yen(row.place):state,settled?yen(balance):"—"];
+  });
+  history.reverse().forEach(cells => appendRow(output,cells));
+}
+function accept(data,label) {
+  rows=validate(data);
+  byId("status").textContent=label+" ／ "+data.source+" ／ "+rows.length+"鞍"+
+    (data.updatedAt ? " ／ 更新 "+new Date(data.updatedAt).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"}) : "");
+  research(); renderTracking();
+}
+async function refresh(force=false) {
+  if (imported && !force) return;
+  try {
+    const response = await fetch("./races.json",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+    if (!response.ok) {
+      if (response.status===404 && !imported && !found) {
+        byId("status").textContent="公開データ未接続。成績JSONを取り込めます。";
+        return;
+      }
+      throw Error("HTTP "+response.status);
+    }
+    const data = await response.json();
+    if (imported && !force) return;
+    accept(data,"公開データ"); imported=false; found=true;
+  } catch {
+    if (!imported) byId("status").textContent=found ? "公開データの更新を確認できません。直前に取得した成績を表示しています。" :
+      "公開データ未接続。成績JSONを取り込めます。";
+    else if (force) byId("status").textContent="公開データを取得できません。読み込んだ成績を表示しています。";
+  }
+}
+byId("upload").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try { accept(JSON.parse(await file.text()),"読み込みデータ"); imported=true; }
+  catch(error) { byId("status").textContent="読み込みエラー "+error.message+" ／ 直前の集計を保持しています。"; }
+  event.target.value="";
+};
+byId("template").onclick = () => {
+  const sample = {source:"入力例（架空）",races:[{jockey,id:"example",date:today,track:"中山",surface:"ダート",distance:1800,race:"1R",horse:"入力例",status:"pending",win:null,place:null}]};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(sample,null,2)],{type:"application/json"}));
+  const link = document.createElement("a"); link.href=url; link.download="races-template.json"; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+byId("reload").onclick = () => refresh(true);
+byId("filters").onsubmit = event => {event.preventDefault(); research();};
+for (const venue of venues) byId("track").add(new Option(venue));
+byId("start").value=today;
+if (tracking) ["track","surface","distance","start"].forEach(key => byId(key).value=tracking[key]);
+byId("track-form").onsubmit = event => {
+  event.preventDefault();
+  tracking={track:byId("track").value,surface:byId("surface").value,distance:byId("distance").valueAsNumber,start:byId("start").value};
+  renderTracking();
+  try {localStorage.setItem(storageKey,JSON.stringify(tracking));}
+  catch {byId("track-note").append(" ／ ブラウザに条件を保存できませんでした。");}
+};
+research(); renderTracking(); refresh();
+setInterval(()=>refresh(),60000);
+</script>
+</body>
+</html>
