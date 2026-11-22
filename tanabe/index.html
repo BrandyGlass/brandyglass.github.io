@@ -15,6 +15,7 @@
 <p>騎乗を応援する。単勝と複勝の成績を追う。</p>
 </div></header>
 <main class="wrap">
+<div class="actions"><button type="button" id="demo-quick" class="primary">サンプルで試す</button><a href="#data">確定払戻を入力する</a></div>
 <section class="panel moments"><h2>記憶に残る一鞍</h2><p>2014年 フェブラリーS　コパノリッキーで優勝</p><a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005201401081120140223%2FC3">JRA公式結果</a></section>
 <section class="panel" id="research">
 <h2>回収率プラスの条件を探す</h2>
@@ -42,8 +43,22 @@
 <div class="scroll" tabindex="0" aria-label="騎乗一覧"><table><thead><tr><th scope="col">日付</th><th scope="col">レース</th><th scope="col">馬名</th><th scope="col">単勝</th><th scope="col">複勝</th><th scope="col">累計損益（単複）</th></tr></thead><tbody id="rides"></tbody></table></div>
 </section>
 <section class="panel" id="data"><h2>成績データ</h2>
-<p id="status" role="status"></p><p class="note">公開データはページ表示中に1分ごとに確認します。JSONを読み込むと、このタブで確認できます。</p>
+<p id="status" role="status">公開データを確認しています。</p><div class="actions"><button id="demo" class="primary">サンプルで試す</button><button id="personal">自分の記録を表示</button><a href="https://db-keiba.com/jockey-tanabe/">田辺騎手の実績を外部サイトで見る</a></div><p class="note">サンプルは架空です。手入力した記録は、このブラウザに保存します。</p><p class="note">公開データはページ表示中に1分ごとに確認します。JSONを読み込むと、このタブで確認できます。</p>
 <div class="actions"><label>成績JSONを読み込む<input id="upload" type="file" accept=".json,application/json"></label><button id="template">JSONひな形を保存</button><button id="reload">公開データを確認</button></div>
+<details open><summary>確定払戻を手入力</summary>
+<form id="manual">
+<label>レース日<input id="manual-date" type="date" required></label>
+<label>競馬場<select id="manual-track"></select></label>
+<label>馬場<select id="manual-surface"><option>ダート</option><option>芝</option></select></label>
+<label>距離（m）<input id="manual-distance" type="number" min="1" value="1800" required></label>
+<label>レース番号<input id="manual-race" type="number" min="1" max="12" required></label>
+<label>馬名<input id="manual-horse" maxlength="80" required></label>
+<label>単勝払戻（円）<input id="manual-win" type="number" min="0" max="9999999" required></label>
+<label>複勝払戻（円）<input id="manual-place" type="number" min="0" max="9999999" required></label>
+<button>記録する</button>
+</form>
+<p class="note">100円あたりの払戻を入力してください。確定した不的中は0円。同じ日・競馬場・レース番号を保存すると、その記録を更新します。</p>
+<p id="manual-status" role="status"></p></details>
 <details><summary>JSONの項目と集計方法</summary><p>各行に jockey、id、date（YYYY-MM-DD）、track、surface（芝／ダート）、distance、race、horse、status、win、place を設定します。騎手IDは tanabe。騎乗IDは騎手内で一意にします。status は settled（確定）、pending（未確定）、void（取消・返還）。win、place は100円あたりの確定払戻額で、的中なしは0です。未確定・返還では両方 null にします。</p><p>回収率は払戻総額 ÷ 仮想購入額 × 100。未確定・返還は集計対象外です。条件検証には対象期間の全騎乗を収録したデータを使ってください。</p></details></section>
 <footer>田辺裕信騎手の非公式ファンページ</footer>
 </main>
@@ -134,6 +149,7 @@ function research() {
 }
 function renderTracking() {
   const output = byId("rides"), metrics = byId("metrics");
+  const label = byId("status").textContent.startsWith("サンプル表示中") ? "サンプル（架空） ／ " : "";
   output.replaceChildren(); metrics.replaceChildren();
   if (!tracking) {
     byId("track-note").textContent = "条件と開始日を決めると追跡を始められます。";
@@ -143,7 +159,7 @@ function renderTracking() {
     row.surface === tracking.surface && row.distance === tracking.distance).sort((a,b) => a.date.localeCompare(b.date) ||
       a.race.localeCompare(b.race,"ja",{numeric:true}) || a.id.localeCompare(b.id));
   const counts = status => selected.filter(row => row.status === status).length;
-  byId("track-note").textContent = course(tracking) + " ／ " + tracking.start + "から ／ 確定 " +
+  byId("track-note").textContent = label + course(tracking) + " ／ " + tracking.start + "から ／ 確定 " +
     counts("settled") + "鞍・未確定 " + counts("pending") + "鞍・返還 " + counts("void") + "鞍";
   for (const [type,label] of tickets) {
     const t = totals(selected,type);
@@ -213,7 +229,61 @@ byId("track-form").onsubmit = event => {
   try {localStorage.setItem(storageKey,JSON.stringify(tracking));}
   catch {byId("track-note").append(" ／ ブラウザに条件を保存できませんでした。");}
 };
-research(); renderTracking(); refresh();
+const recordsKey=storageKey+":results";
+function showPersonal() {
+  const races=JSON.parse(localStorage.getItem(recordsKey) ?? "[]");
+  accept({source:"このブラウザの手入力",races},"自分の記録");
+  imported=true;
+}
+byId("personal").onclick = () => {
+  try {showPersonal();}
+  catch {byId("manual-status").textContent="保存した記録を読み込めません。";}
+};
+for (const venue of venues) byId("manual-track").add(new Option(venue));
+byId("manual-date").value=today;
+byId("manual").onsubmit = event => {
+  event.preventDefault();
+  const field = key => byId("manual-"+key);
+  const date=field("date").value, track=field("track").value, race=field("race").valueAsNumber+"R";
+  const row={jockey,id:[date,track,race].join("/"),date,track,race,horse:field("horse").value.trim(),
+    surface:field("surface").value,distance:field("distance").valueAsNumber,status:"settled",
+    win:field("win").valueAsNumber,place:field("place").valueAsNumber};
+  try {
+    const saved=JSON.parse(localStorage.getItem(recordsKey) ?? "[]");
+    const races=saved.filter(entry=>entry.id!==row.id).concat(row);
+    validate({source:"手入力",races});
+    localStorage.setItem(recordsKey,JSON.stringify(races));
+    showPersonal();
+    byId("manual-status").textContent=course(row)+" "+date+" "+race+" を保存しました。";
+  } catch {byId("manual-status").textContent="保存できませんでした。入力欄とブラウザの保存設定を確認してください。";}
+};
+byId("demo").onclick = () => {
+  const races=Array.from({length:54},(_,i) => {
+    const year=i<36?2024:2025;
+    const month=String(1+Math.floor(i%36/12)).padStart(2,"0");
+    const day=String(1+i%12).padStart(2,"0");
+    return {jockey,id:"sample-"+i,date:year+"-"+month+"-"+day,track:"中山",surface:"ダート",
+      distance:1800,race:"1R",horse:"サンプル馬 "+(i+1),status:"settled",win:i%3===0?420:0,
+      place:i%3===0||i%6===1?220:0};
+  });
+  byId("cut").value="2025-01-01";
+  byId("ticket").value="win";
+  byId("minimum").value=30;
+  byId("validation").value=15;
+  imported=true;
+  accept({source:"架空データ",races},"サンプル表示中");
+  const saved=tracking;
+  tracking={track:"中山",surface:"ダート",distance:1800,start:"2025-01-01"};
+  renderTracking();
+  tracking=saved;
+  byId("research").scrollIntoView({block:"start"});
+};
+byId("demo-quick").onclick=byId("demo").onclick;
+research(); renderTracking();
+try {
+  if (localStorage.getItem(recordsKey)) showPersonal();
+  else refresh();
+} catch {refresh();}
 setInterval(()=>refresh(),60000);
 </script>
 </body>
