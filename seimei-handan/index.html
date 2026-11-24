@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title>五格姓名判断</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="strokes.js"></script>
+<script defer src="reading.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="masthead">名前の画数を読み解く</div><a href="#method">鑑定の方法</a></header>
+<main>
+<section class="intro">
+  <div class="rule"></div>
+  <h1>五格姓名判断</h1>
+  <p>名前を一文字ずつ数え、五つの格から運勢を読み解きます。</p>
+</section>
+<form id="reading-form" autocomplete="off">
+  <div class="fields">
+    <label>姓 <input id="surname" placeholder="山田" required maxlength="80" spellcheck="false"></label>
+    <label>名 <input id="given" placeholder="太郎" required maxlength="80" spellcheck="false"></label>
+  </div>
+  <div id="manual" hidden><p>辞書にない文字の画数を入力してください。</p><div id="manual-fields" class="fields"></div></div>
+  <p id="message" role="status"></p>
+  <button type="submit">鑑定する <span aria-hidden="true">→</span></button>
+  <p class="privacy">入力した名前と画数は、このブラウザ内でのみ使います。</p>
+</form>
+<noscript>鑑定には JavaScript が必要です。</noscript>
+<section id="results" hidden aria-labelledby="result-title">
+  <h2 id="result-title" tabindex="-1">五格の結果</h2>
+  <div id="cards" class="cards"></div>
+  <details open><summary>画数の内訳と計算式</summary><p id="breakdown"></p><dl id="formulas"></dl></details>
+  <h2>五格の読み解き</h2><div id="explanations" class="readings"></div>
+  <article class="overall"><h2>総合鑑定</h2><p id="overall"></p></article>
+  <h2>運勢別の鑑定</h2><div id="categories" class="readings"></div>
+</section>
+<details id="method"><summary>鑑定の方法と出典</summary>
+<p>書いた字のまま数えます。姓または名が一文字の場合は、天格または地格に霊数として1画を加えます。外格は天格と地格の合計から人格を引き、総格は実際の画数を合計します。</p>
+<p>漢字は <a href="https://www.unicode.org/reports/tr38/">Unicode 17.0 Unihan</a> を使用。かなは <a href="https://kanjivg.tagaini.net/">KanjiVG</a> の書字データをもとに数え、濁点は2画、半濁点は1画とします。</p>
+<p>吉凶区分は <a href="https://www.stellica.jp/blog/name-reading-strokes">Stellicaの1〜81画の早見表</a> を参照。鑑定は占いとしてお楽しみください。</p>
+</details>
+</main>
+</body>
+</html>

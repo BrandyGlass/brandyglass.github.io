@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#f8f3e8;--ink:#302620;--muted:#6b5b50;--red:#883f35;--line:#d6c8b3}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+header{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1rem max(1rem,calc((100% - 840px)/2));border-bottom:1px solid var(--line);font-size:.9rem}
+a{color:var(--red);text-underline-offset:.2em}
+main{max-width:880px;margin:auto;padding:2.6rem 1.15rem 4rem}
+.intro{text-align:center;padding:1rem 0 2rem}
+.rule{width:2.5rem;height:4px;background:var(--red);margin:auto}
+h1{font-size:clamp(2.1rem,8vw,4.5rem);line-height:1.2;letter-spacing:.09em;margin:.6em 0 .25em}
+.intro p,.privacy{color:var(--muted)}
+form{max-width:620px;margin:0 auto 3rem;background:#fffaf1;border:1px solid var(--line);border-top:3px solid var(--red);padding:clamp(1rem,5vw,2rem)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+label{display:block;font-weight:bold}
+input{display:block;width:100%;margin-top:.35rem;padding:.6rem .8rem;border:1px solid #988879;background:#fffefa;border-radius:2px;color:var(--ink);font:inherit}
+button{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:1rem;padding:.65rem 1rem;border:0;background:var(--red);color:white;font-family:inherit;font-weight:bold;font-size:1.05rem;cursor:pointer}
+button:hover{background:#713328}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.privacy,#message{font-size:.87rem;margin:.65rem 0 0}
+#message:empty{display:none}
+h2{font-size:1.5rem;margin:2rem 0 .8rem}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
+.card{min-width:0;text-align:center;border:1px solid var(--line);padding:.7rem .35rem;background:#fffaf1}
+.card span{display:block}
+.count{font-size:1.5rem}
+.rating{color:#435637;font-weight:bold;font-size:.87rem}
+.warning,#message{color:var(--red)}
+details{margin:1rem 0;border-bottom:1px solid var(--line);padding:.75rem 0}
+summary{cursor:pointer;font-weight:bold}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem}
+dd{margin:0;overflow-wrap:anywhere}
+.readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+article{padding:.9rem 1rem;border-top:1px solid var(--line);background:#fffaf1}
+article h3,article p{margin:.25rem 0}
+.overall{margin:1.5rem 0;border-top:3px solid var(--red)}
+.overall h2{margin:.2rem 0 .5rem}
+#method{margin-top:2rem}
+@media(max-width:540px){main{padding-top:1.5rem}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.readings{grid-template-columns:1fr}}
