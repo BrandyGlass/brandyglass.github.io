@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="一口馬主の出資費用と賞金分配を試算し、引退までの収支を比較する。">
+<title>一口馬主の生涯収支シミュレーター</title>
+<style>:root{color-scheme:light;--ink:#182b25;--green:#105743;--dark:#102e25;--mint:#e5f1ea;--paper:#f4f7f5;--line:#d9e3dd;--muted:#4d6259;--rust:#a33b24;font:16px/1.6 "Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper)}
+a{color:var(--green);text-underline-offset:.2em}
+header{background:var(--dark);color:white}
+header a{color:inherit;text-decoration:none}
+.wrap{width:min(1240px,calc(100% - 44px));margin-inline:auto}
+.mast,.mast nav,.actions,.presets>div{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem}
+.mast{justify-content:space-between;min-height:66px;font-weight:650}
+.mast nav{font-size:.9rem}
+.hero{padding:3.1rem 0 1.8rem;border-bottom:1px solid var(--line)}
+.hero p{margin:.55rem 0 0;color:var(--muted)}
+.hero .eyebrow{color:var(--green);font-weight:700;letter-spacing:.13em;font-size:.875rem}
+h1,h2,h3{line-height:1.3;margin:0 0 .9rem}
+h1{font-size:clamp(1.75rem,4.6vw,3.5rem);letter-spacing:-.045em;margin-top:.4rem}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem;margin-top:1.45rem}
+.presets{padding:1rem 0 1.4rem;display:grid;gap:.45rem}
+small,.note,#status,footer{font-size:.875rem;color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:1.4rem;align-items:start}
+.result,.panel,details{background:white;border:1px solid var(--line);border-radius:14px}
+.result,.panel{padding:1.15rem}
+details{margin-bottom:.65rem}
+summary{padding:.82rem 1rem;font-weight:700;cursor:pointer}
+.body{padding:0 1rem 1rem}
+.fields,.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.counts{grid-template-columns:repeat(6,minmax(0,1fr));margin:.65rem 0}
+label{display:flex;flex-direction:column;gap:.2rem;font-size:.875rem;font-weight:650}
+input,select,button,.file{font:inherit;color:inherit}
+input,select{width:100%;min-width:0;background:#fbfdfb;border:1px solid #a9bcb0;border-radius:7px;padding:.48rem .5rem;min-height:44px;font-size:1rem}
+select{appearance:none;padding-right:1.9rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23105743' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center}
+button,.file{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.4rem .75rem;border:1px solid #9bb5a9;border-radius:8px;background:white;color:var(--green);font-size:.875rem;font-weight:700;cursor:pointer}
+button:hover,.file:hover{background:var(--mint)}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:var(--dark)}
+:focus-visible{outline:3px solid #167c66;outline-offset:2px}
+.file{position:relative}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid #167c66}
+.race,.plot{padding:.75rem;border:1px solid var(--line);border-radius:8px;margin:.6rem 0}
+.net{background:var(--mint);padding:.8rem 1rem;border-radius:10px}
+.net strong{display:block;font-size:clamp(1.75rem,4vw,2.75rem);font-variant-numeric:tabular-nums}
+.negative{color:var(--rust)}
+.positive{color:var(--green)}
+dl{margin:.5rem 0}
+dl div,.saved{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-bottom:1px solid var(--line);padding:.45rem 0}
+dt{font-size:.875rem}
+dd{margin:0;text-align:right;font-weight:700;white-space:nowrap}
+.saved span{margin-right:auto;overflow-wrap:anywhere}
+.jump{display:inline-block;margin-top:.35rem}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:.65rem 0}
+table{border-collapse:collapse;width:100%;font-size:.875rem}
+th,td{padding:.55rem .65rem;border-bottom:1px solid var(--line);text-align:left}
+thead th{background:var(--mint)}
+tbody th{white-space:nowrap}
+#prizes td,#stay td{min-width:115px}
+#prizes input,#stay input{min-width:94px}
+#compare{margin-top:2rem}
+.bar-row{display:grid;grid-template-columns:2.4rem 1fr 7rem;gap:.55rem;align-items:center;font-size:.875rem}
+.bar-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{background:var(--paper);height:.7rem;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:8px;background:#506e64}
+.track .income{background:#187956}
+footer{padding:1.25rem 0 2rem}
+[hidden]{display:none!important}
+@media(max-width:800px){.wrap{width:calc(100% - 28px)}.layout{grid-template-columns:minmax(0,1fr)}.hero{padding-top:1.8rem}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.counts{grid-template-columns:repeat(3,minmax(0,1fr))}.mast{padding:.65rem 0;gap:.15rem 1rem}.result,.panel{padding:.85rem}}
+</style>
+<header><div class="wrap mast"><a href="#">一口馬主の収支ノート</a><nav><a href="#edit">条件入力</a><a href="#compare">シナリオ比較</a></nav></div></header>
+<main class="wrap">
+  <section class="hero"><p class="eyebrow">一口馬主の出資判断</p><h1>生涯収支シミュレーター</h1><p>出資時の負担から引退まで。走り方の想定を変えて、必要な分配金と収支を比べる。</p></section>
+  <section class="presets" aria-label="試算のひな形"><strong>ひな形を選ぶ</strong><div id="presets"></div><small>牝馬・募集総額1,200万円・400口の試算例</small></section>
+  <div class="layout">
+    <section id="edit" aria-labelledby="edit-title"><h2 id="edit-title">条件入力</h2><div id="form"></div></section>
+    <aside aria-labelledby="result-title"><div class="result"><h2 id="result-title">試算結果</h2><div id="summary"></div><a class="jump" href="#compare">保存・比較を見る</a></div></aside>
+  </div>
+  <section id="compare"><h2>シナリオ比較</h2><div class="panel"><div class="actions"><button id="save" class="primary">別名で保存</button><button id="update" hidden>保存内容を更新</button><button id="export">バックアップを書き出す</button><label class="file">読み込む<input id="import" type="file" accept=".json,application/json"></label></div><p id="status" role="status">保存先はこのブラウザーです。別端末へはバックアップで移せます。</p><div id="saved"></div><div id="comparison"></div><div id="chart"></div></div></section>
+  <footer>ノルマンディーOCの会費・維持費・初年度保険料の目安は<a href="https://www.normandyoc.com/support/faq.html" target="_blank" rel="noopener">公式FAQ</a>を参照。賞金・控除・更新保険料・在厩配分は編集できる試算用の仮定です。</footer>
+</main>
+<script>const classes = ['新馬', '未勝利', '1勝クラス', '2勝クラス', '3勝クラス以上', '地方'];
+const places = ['1着', '2着', '3着', '4着', '5着', '着外'];
+function preset(index) {
+  const endAge = [3, 5, 6, 5][index];
+  const performance = [
+    [[3,1,0,1,0,0,1,3]],
+    [[3,1,1,0,1,0,0,3],[3,2,0,0,0,0,1,1],[4,2,0,1,1,1,1,2],[5,2,0,0,1,1,1,3]],
+    [[3,1,1,0,1,0,0,2],[4,2,1,1,0,1,0,2],[5,3,0,0,1,1,2,2],[6,3,0,1,1,1,2,2]],
+    [[3,1,0,1,0,1,0,4],[4,5,2,1,0,1,1,3],[5,5,1,1,1,1,1,3]]
+  ][index];
+  return {
+    name: ['3歳・未勝利引退','5歳・1勝クラス','6歳・2勝クラス掲示板','5歳・地方移籍'][index],
+    club:'ノルマンディーOC想定', sex:'牝馬', total:12000000, shares:400, owned:1, price:0,
+    entry:0, fee:1650, allocation:100, preMonths:0, deposit:1750, refund:1750,
+    firstRate:3.2, laterInsurance:700, insuranceEnd:5, farm:900, training:1750, local:1000,
+    endAge, endMonth:index===0?9:12, transferAge:index===3?4:0, transferMonth:1, transferCost:0,
+    mode:'gross', margin:70, extra:0, paid:'', received:'',
+    years:Array.from({length:19},(_,i)=>({farm:i===0?9:7,local:i===0?0:2})),
+    prizes:[[750,300,190,110,75,0],[560,220,140,84,56,0],[800,320,200,120,80,0],[1140,460,290,170,114,0],[1600,640,400,240,160,0],[100,35,20,12,8,0]].map(row=>row.map(x=>x*10000)),
+    races:performance.map(([age,level,...counts])=>({age,level,counts}))
+  };
+}
+function simulate(s) {
+  const n = x => Math.max(0, Number(x)||0);
+  const shares = Math.max(1, Math.floor(n(s.shares)));
+  const owned = Math.min(shares, Math.max(1, Math.floor(n(s.owned))));
+  const capital = Math.round((n(s.price)||n(s.total)/shares)*owned);
+  const firstInsurance = Math.round(capital*n(s.firstRate)/100);
+  const deposit = n(s.deposit)*owned, refund = n(s.refund)*owned;
+  const fee = Math.round(n(s.fee)*Math.min(100,n(s.allocation))/100);
+  const initial = capital+n(s.entry)+firstInsurance+deposit;
+  let fees=fee*n(s.preMonths), insurance=firstInsurance, maintenance=0, transfer=0, revenue=0;
+  const endAge = Math.max(2,Math.min(20,Math.floor(n(s.endAge))));
+  const transferAt = s.transferAge>=2 ? (s.transferAge-2)*12+Math.max(1,Math.min(12,n(s.transferMonth)))-1 : Infinity;
+  const factor = s.mode==='net' ? owned : owned/shares*Math.min(100,n(s.margin))/100;
+  const years=[];
+  for(let age=2;age<=endAge;age++){
+    const start=(age-2)*12;
+    const months=age===endAge?Math.max(1,Math.min(12,n(s.endMonth))):12;
+    const central=Math.max(0,Math.min(months,transferAt-start)), regional=months-central;
+    const config=s.years[age-2];
+    const farm=Math.min(central,n(config.farm)), localFarm=Math.min(regional,n(config.local));
+    const cost=(farm*n(s.farm)+(central-farm)*n(s.training)+localFarm*n(s.farm)+(regional-localFarm)*n(s.local))*owned;
+    const prize=s.races.filter(r=>Number(r.age)===age).reduce((sum,r)=>sum+r.counts.reduce((row,count,i)=>row+n(count)*n(s.prizes[r.level]?.[i]),0),0);
+    const annualRevenue=Math.round(prize*factor);
+    maintenance+=cost;
+    fees+=fee*months;
+    if(age>=3 && age<=n(s.insuranceEnd)) insurance+=n(s.laterInsurance)*owned;
+    if(transferAt>=start && transferAt<start+months) transfer+=n(s.transferCost);
+    revenue+=annualRevenue;
+    const out=capital+n(s.entry)+deposit+maintenance+fees+insurance+transfer;
+    years.push({age,central,regional,months,cost,out,income:revenue+(age===endAge?n(s.extra)+refund:0)});
+  }
+  const total=years.at(-1).out, distributions=revenue+n(s.extra), income=distributions+refund;
+  return {capital,initial,fee,total,maintenance,fees,insurance,transfer,deposit,refund,distributions,income,balance:income-total,needed:Math.max(0,total-refund),remaining:Math.max(0,total-income),monthly:Math.round(fee+maintenance/years.reduce((sum,y)=>sum+y.months,0)),years};
+}
+if(typeof module!=='undefined') module.exports={simulate,preset};
+</script>
+<script>let state=preset(2), active=null;
+const key='hitokuchi-scenarios-v1';
+const by=id=>document.getElementById(id);
+const yen=x=>Math.round(x).toLocaleString('ja-JP')+'円';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=x=>JSON.parse(JSON.stringify(x));
+function valid(s){
+  const base=preset(2);
+  return s && Object.keys(base).every(k=>Object.hasOwn(s,k)) &&
+    typeof s.name==='string' && typeof s.club==='string' &&
+    s.years?.length===19 && s.years.every(y=>y && Number.isFinite(y.farm) && Number.isFinite(y.local)) &&
+    s.prizes?.length===6 && s.prizes.every(row=>Array.isArray(row)&&row.length===6&&row.every(Number.isFinite)) &&
+    Array.isArray(s.races)&&s.races.every(r=>r && Number.isInteger(r.level)&&r.level>=0&&r.level<6&&Array.isArray(r.counts)&&r.counts.length===6&&r.counts.every(Number.isFinite));
+}
+let saved={};
+try { saved=Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(key)||'{}')).filter(([,s])=>valid(s))); } catch {}
+function store(next,message){
+  try { localStorage.setItem(key,JSON.stringify(next)); saved=next; by('status').textContent=message; return true; }
+  catch { by('status').textContent='保存できませんでした。ブラウザーの保存設定や空き容量をご確認ください。'; return false; }
+}
+const field=(name,k,min=0,max=1000000000,step=1)=>'<label>'+name+'<input type="number" inputmode="'+(step<1?'decimal':'numeric')+'" min="'+min+'" max="'+max+'" step="'+step+'" data-path="'+k+'" value="'+esc(get(k))+'"></label>';
+const string=(name,k)=>'<label>'+name+'<input type="text" maxlength="80" data-path="'+k+'" value="'+esc(get(k))+'"></label>';
+const get=k=>k.split('.').reduce((o,p)=>o[p],state);
+const grid=(...items)=>'<div class="fields">'+items.join('')+'</div>';
+const detail=(title,body,open=false)=>'<details '+(open?'open':'')+'><summary>'+title+'</summary><div class="body">'+body+'</div></details>';
+const table=(heads,rows,label)=>'<div class="scroll" tabindex="0" role="region" aria-label="'+label+'"><table><thead><tr>'+heads.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function renderForm(keep=false){
+  const open=[...by('form').querySelectorAll('details')].map(x=>x.open);
+  by('form').innerHTML=detail('出資・月会費',grid(string('シナリオ名','name'),string('クラブ名','club'),string('性別','sex'),field('募集総額（円）','total'),field('募集総口数','shares',1,100000),field('出資口数','owned',1,100000),field('1口出資額の上書き（円・0で自動）','price'),field('入会金（円・既会員は0）','entry'),field('月会費（円／会員）','fee'),field('この馬に割り当てる会費（%）','allocation',0,100,0.1),field('2歳1月より前の会費月数','preMonths',0,36)),true)+
+  detail('引退・地方移籍と在厩月数',grid(field('引退年齢','endAge',2,20),field('引退月（含む）','endMonth',1,12),field('地方移籍年齢（0で移籍なし）','transferAge',0,20),field('地方移籍月','transferMonth',1,12),field('移籍の追加負担（円）','transferCost'))+'<p class="note">残りの月は各トレセン滞在として計算します。牧場月数が対象期間を超える場合は対象期間までに調整します。</p><div id="stay"></div>',true)+
+  detail('維持費・保険・預託金',grid(field('牧場（円／口・月）','farm'),field('中央トレセン（円／口・月）','training'),field('地方トレセン（円／口・月）','local'),field('初年度保険料率（%）','firstRate',0,100,0.1),field('更新保険料（円／口・年）','laterInsurance'),field('保険更新の最終年齢','insuranceEnd',2,20),field('初回維持費預託金（円／口）','deposit'),field('引退時の預託金返還・精算（円／口）','refund'))+'<p class="note">預託金は初期の支払に含めます。返還・精算予定額は全費用回収に必要な分配金から差し引きます。</p>')+
+  detail('年齢・クラス別の成績', '<p class="note">各行に引退月までの出走回数を入力します。昇級や移籍前後の出走を複数行で入力できます。</p><div id="races"></div><button data-act="add">成績行を追加</button><p id="race-note" class="note"></p>',true)+
+  detail('賞金と分配方式','<label>金額表の入力方式<select id="mode" data-path="mode"><option value="gross">馬全体の賞金から持分・手取り率で換算</option><option value="net">1口あたりの手取り分配金を直接入力</option></select></label><p class="note">方式を選ぶと、金額表の単位が切り替わります。表の数値は選んだ単位に合わせて入力してください。</p>'+grid(field('控除後の手取り率（%・馬全体方式）','margin',0,100,.1),field('その他の見込分配金（円・出資口数合計）','extra'))+'<div id="prizes"></div>')+
+  detail('現在の実績',grid(field('支払済み総額（円）','paid'),field('受取済み総額（円）','received'))+'<p class="note">明細の累計を入力します。年間見込額と重複させないため、実績は別枠で表示します。</p>');
+  if(keep) by('form').querySelectorAll('details').forEach((x,i)=>x.open=open[i]??x.open);
+  by('mode').value=state.mode;
+  by('races').innerHTML=state.races.map((r,i)=>'<div class="race">'+grid(field('年齢','races.'+i+'.age',2,20),'<label>クラス<select data-path="races.'+i+'.level">'+classes.map((c,j)=>'<option value="'+j+'" '+(j===r.level?'selected':'')+'>'+c+'</option>').join('')+'</select></label>')+'<div class="counts">'+places.map((p,j)=>field(p,'races.'+i+'.counts.'+j)).join('')+'</div><button data-act="remove" data-index="'+i+'">この成績行を外す</button></div>').join('');
+  by('prizes').innerHTML=table(['クラス',...places],classes.map((c,i)=>[c,...places.map((p,j)=>field(c+' '+p+'（円）','prizes.'+i+'.'+j))]),'着順別金額');
+  render();
+}
+function render(){
+  const r=simulate(state);
+  const breakdownOpen=by('summary').querySelector('details')?.open;
+  by('stay').innerHTML=== '' && (by('stay').innerHTML=table(['年齢','中央期間の牧場月数','地方期間の牧場月数'],r.years.map(y=>[y.age+'歳',field(y.age+'歳の中央期間','years.'+(y.age-2)+'.farm',0,12),field(y.age+'歳の地方期間','years.'+(y.age-2)+'.local',0,12)]),'年齢別在厩月数'));
+  const omitted=state.races.some(row=>row.age>state.endAge&&row.counts.some(Boolean));
+  const unusual=state.races.some(row=>row.counts.some(Boolean)&&r.years.some(y=>y.age===row.age&&!(row.level===5?y.regional:y.central)));
+  by('race-note').textContent=[omitted?'引退年齢より後の成績行は集計対象外です。':'',unusual?'在厩区分とクラスが一致しない成績行があります。入力された成績は試算に含めています。':''].join(' ').trim();
+  const list=[
+    ['初期費用の合計',yen(r.initial)],['月々の負担（平均）',yen(r.monthly)],['現役期間全体の支出',yen(r.total)],
+    ['出資金回収に必要な分配金',yen(r.capital)],['維持費回収に必要な分配金',yen(r.maintenance)],['全費用回収に必要な分配金',yen(r.needed)],
+    ['見込分配金',yen(r.distributions)],['見込分配で不足する額',yen(r.remaining)],
+    ['現在の支払済み',state.paid===''?'未入力':yen(state.paid)],['現在の受取済み',state.received===''?'未入力':yen(state.received)],
+    ['支払済み額の回収率',state.paid>0&&state.received!==''?(state.received/state.paid*100).toFixed(1)+'%':'—']
+  ];
+  by('summary').innerHTML='<div class="net"><span>引退までの見込収支</span><strong class="'+(r.balance<0?'negative':'positive')+'">'+(r.balance>0?'+':'')+yen(r.balance)+'</strong></div><dl>'+list.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl><p class="note">月平均は維持費と配賦後の会費。初期費用は出資金・入会金・初年度保険・預託金の合計で、請求月は契約により異なります。</p>'+detail('滞在先別の月額と支出内訳','<dl>'+[['牧場の月額',r.fee+state.farm*Math.min(state.owned,state.shares)],['中央の月額',r.fee+state.training*Math.min(state.owned,state.shares)],['地方の月額',r.fee+state.local*Math.min(state.owned,state.shares)],['会費累計',r.fees],['保険料累計',r.insurance],['移籍負担',r.transfer]].map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+yen(value)+'</dd></div>').join('')+'</dl>');
+  renderComparison(r);
+  by('summary').querySelector('details').open=Boolean(breakdownOpen);
+}
+function renderComparison(current){
+  const items=Object.entries(saved);
+  by('update').hidden=!active || !saved[active];
+  by('saved').innerHTML=items.map(([id,s])=>'<div class="saved"><span>'+esc(s.name)+'</span><button data-load="'+esc(id)+'">呼び出す</button><button data-delete="'+esc(id)+'">削除</button></div>').join('');
+  const cases=[[state.name+'（編集中）',current],...items.map(([,s])=>[s.name,simulate(s)])];
+  const rows=[['初期費用','initial'],['月々の負担（平均）','monthly'],['生涯支出','total'],['出資金回収ライン','capital'],['維持費回収ライン','maintenance'],['全費用回収ライン','needed'],['見込分配金','distributions'],['見込収支','balance']];
+  by('comparison').innerHTML=table(['項目',...cases.map(([name])=>esc(name))],rows.map(([label,k])=>[label,...cases.map(([,r])=>yen(r[k]))]),'シナリオ比較表');
+  const highest=Math.max(1,...cases.flatMap(([,r])=>[r.total,r.income]));
+  by('chart').innerHTML='<h3>シナリオ別の生涯支出・見込受取</h3><p class="note">見込受取には預託金返還・精算を含みます。</p>'+cases.map(([name,r])=>'<div class="plot"><strong>'+esc(name)+'</strong>'+bars(r.total,r.income,highest)+'</div>').join('')+'<h3>年齢別の累計推移（編集中）</h3>'+current.years.map(y=>'<div class="plot"><strong>'+y.age+'歳</strong>'+bars(y.out,y.income,Math.max(1,current.total,current.income))+'</div>').join('');
+}
+function bars(out,income,max){
+  return [['支出',out,'cost'],['受取',income,'income']].map(([label,v,cls])=>'<div class="bar-row"><span>'+label+'</span><div class="track" aria-hidden="true"><i class="'+cls+'" style="width:'+Math.min(100,v/max*100)+'%"></i></div><span>'+yen(v)+'</span></div>').join('');
+}
+by('presets').innerHTML=[0,1,2,3].map(i=>'<button data-preset="'+i+'">'+preset(i).name+'</button>').join('');
+by('presets').onclick=e=>{if(e.target.dataset.preset!==undefined){state=preset(Number(e.target.dataset.preset));active=null;renderForm();}};
+by('form').oninput=e=>{
+  const el=e.target, path=el.dataset.path;
+  if(!path)return;
+  const parts=path.split('.'), prop=parts.pop();
+  const owner=parts.reduce((a,k)=>a[k],state);
+  const value=el.type==='number'?(el.value===''?(['paid','received'].includes(path)?'':0):Math.max(Number(el.min),Math.min(Number(el.max),Number(el.value)))):path.endsWith('.level')?Number(el.value):el.value;
+  owner[prop]=el.step==='1'&&typeof value==='number'?Math.floor(value):value;
+  if(path==='endAge') by('stay').innerHTML='';
+  render();
+};
+by('form').onclick=e=>{
+  const {act,index}=e.target.dataset;
+  if(act==='add'){state.races.push({age:Math.max(2,state.endAge),level:1,counts:[0,0,0,0,0,0]});renderForm(true);by('races').lastElementChild.querySelector('input').focus();}
+  if(act==='remove'){state.races.splice(Number(index),1);renderForm(true);}
+};
+by('save').onclick=()=>{
+  if(!state.name.trim()){by('status').textContent='条件入力でシナリオ名を入力してください。';return;}
+  const id=crypto.randomUUID?.()||Date.now().toString(36);
+  if(store({...saved,[id]:clone(state)},'シナリオを保存しました。')) active=id;
+  render();
+};
+by('update').onclick=()=>{if(active&&state.name.trim())store({...saved,[active]:clone(state)},'保存済みシナリオを更新しました。');render();};
+by('saved').onclick=e=>{
+  const {load,delete:remove}=e.target.dataset;
+  if(load&&saved[load]){state=clone(saved[load]);active=load;renderForm();by('edit').scrollIntoView();}
+  if(remove&&saved[remove]&&confirm('「'+saved[remove].name+'」を削除しますか？')){const next={...saved};delete next[remove];if(store(next,'シナリオを削除しました。')&&active===remove)active=null;render();}
+};
+by('export').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(Object.values(saved),null,2)],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='hitokuchi-scenarios.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+by('import').onchange=async e=>{
+  try{
+    const file=e.target.files[0];
+    if(!file)return;
+    const cases=JSON.parse(await file.text());
+    if(!Array.isArray(cases)||!cases.every(valid))throw Error();
+    const next={...saved};
+    for(const s of cases)next[crypto.randomUUID?.()||Math.random().toString(36).slice(2)]=s;
+    store(next,cases.length+'件のシナリオを追加しました。');
+    render();
+  }catch{by('status').textContent='読み込めませんでした。このサイトで書き出したJSONを選んでください。';}
+  finally{e.target.value='';}
+};
+renderForm();
+</script>
+</html>
